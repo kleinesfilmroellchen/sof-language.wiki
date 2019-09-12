@@ -1,0 +1,1 @@
+Copyright 2019, kleinesfilmröllchen (klfr). The project license applies.
