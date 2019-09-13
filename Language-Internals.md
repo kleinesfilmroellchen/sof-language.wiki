@@ -22,3 +22,5 @@ The global nametable (GNT) is always the lowest element on the stack; when it is
 The GNT will be discussed in further detail with its use cases.
 
 ## Scoping, the Call and Def operators
+
+A scope is created whenever a code block or function starts. The scope is signified by a special NT on the stack, called a Scope delimiter for code blocks and a Function delimiter for functions.
