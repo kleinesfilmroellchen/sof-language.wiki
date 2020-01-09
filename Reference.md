@@ -13,7 +13,7 @@ SOF currently has the following types:
 - Decimal: floating point Number, 64 bits. May be indefinitely precise.
 - Boolean: Truth value, either `true` or `false`, the basis of program control flow. When called (future) it takes two elements from the stack and returns the lower one if it is `true`, or the higher one if it is `false`.
 - String: piece of text, infinitely long (memory-limited), all unicode characters/code points supported.
-- CodeBlock (future): A code block created with curly braces; contains SOF code to be executed in a safe environment (the lower stack is protected from access by the code inside the code block). The most basic Callable that is more `complex` in nature; therefore, it is often used to compose operations and Callables that require other Callables.
+- CodeBlock (future): A code block created with curly braces; contains SOF code to be executed in a safe environment (the lower stack is protected from access by the code inside the code block). The most basic Callable that is more 'complex' in nature; therefore, it is often used to compose operations and Callables that require other Callables.
 - Function (future): A combination of a CodeBlock to be executed and a positive integer amount of arguments, possibly 0. When called, protects its internals more fully through the use of a FD and places its arguments above it on the stack to be used by its code.
 
 ## Errors
@@ -36,6 +36,10 @@ An operation was attempted on incompatible or unsupported types. This will occur
 - on any native operation that has typed arguments
 - on PTs that require specific types. E.g.: `def`, call operator.
 
+### NameError
+
+It was attempted to retrieve the value of an identifier that is not defined in the current scope(s).
+
 ### ArithmeticError
 
 An illegal mathematical operation was attempted: mostly divide by zero or its derivatives.
@@ -57,7 +61,17 @@ Every stack operation is listed with its arguments, the stacklowest argument fir
 
 ### `.` (call operator)
 
-...
+**Arguments** < tocall: Callable, possibly more
+
+**Return value** < any value or none
+
+Calls the topmost element of the stack. Each type exhibits its own behavior when called, but the most basic are:
+
+- Most primitives return themselves.
+- Calling an identifier looks up that identifier's value in the innermost scope that has the identifier defined, or throws a `NameError` if that fails.
+- Calling a namespace looks up the next stack element, an identifier, in that namespace. This process is recursive, although currently namespaces cannot be nested.
+- Calling a function executes it and consumes the specified number of arguments from the stack. The return value of the function is placed on the stack.
+- Calling a code block executes it. There are neither arguments nor a return value.
 
 ### `+` (add operator)
 
@@ -108,6 +122,12 @@ Creates a function with `argcount` arguments. Usually, it is then `def`'d or `gl
 Exactly the same as `def`, but always defines into the GNT (or NNT, if it exists, which will hide the GNT as always).
 
 ### `input` (string input function)
+
+**Return value** < the token read from stdin: String
+
+Reads one word, i.e. everything in the standard input up to the first (unicode) whitespace character, without trailing or leading whitespace characters.
+
+### `inputln` (line string input function)
 
 **Return value** < the line read from stdin without line terminator(s): String
 
