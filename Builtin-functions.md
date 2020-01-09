@@ -2,16 +2,45 @@
 
 These functions are always available to the user. They are part of the normal GNT, meaning that they can be overridden or hidden with other NTs. They are, however, implemented natively which gives them an enormous speed boost.
 
-### `convert:double`
+The general rule is that single argument functions try to call a method with the same name on the argument if the argument is an SOF object. This allows objects to override the function behavior.
+
+### `convert:float`
 
 **Arguments** < toConvert
 
-**Return value**: converted: Double
+**Return value**: converted: Float
 
-Converts the 
+Converts the argument to a float. The argument can either be a string containing a valid SOF floatliteral (plus any leading/trailing whitespace), an integer or a float already. The result is the corresponding float value; the function fails with a TypeError if conversion fails, e.g. wrong number format, unsupported origin type.
 
 ### `convert:int`
 
+**Arguments** < toConvert
+
+**Return value**: converted: Integer
+
+Converts the argument to an integer. The argument can either be a string containing a valid SOF integer literal (plus any leading/trailing whitespace), an integer already or a float to be rounded. The result is the corresponding integer value; the function fails with a TypeError if conversion fails, e.g. wrong number format, unsupported origin type.
+
 ### `convert:string`
 
+**Arguments** < toConvert
+
+**Return value**: converted: String
+
+Converts the argument to its string representation. This is the same process used by the output methods. The argument can be of any type, as any SOF type has a string representation, but the result might not be beautiful.
+
 ### `convert:callable`
+
+**Arguments** < toConvert
+
+**Return value**: converted: Callable
+
+Converts the argument to its callable equivalent. This has the following result:
+
+- "Real" callables are unchanged. This affects functions, code blocks and identifiers.
+- Primitives are converted to a [Church encoding](https://en.wikipedia.org/wiki/Church_encoding) version of themselves. This means:
+    - Natural numbers `n >= 0` are converted to a callable that when called with another callable `f`, will result in a third callable `N(x)` that calls `f` on itself `n` times with the actual argument `x` as the initial argument to the "f-chain". This is a wordy way of saying that any `n` is represented by an n-fold composition of `f`.
+    - Booleans are converted to a callable that when called with two arguments, will return the first (stack-lowest) argument if it is `true`, otherwise, it will return the second argument. This also means that `ca cb`**`cond if`** (`ca`, `cb` Callables, `cond` Boolean) is equivalent to `ca cb cond`**`convert:callable . .`**
+    - Other Integers `x` are converted to a two-element list `[a, b]` where `a, b ∈ ℕ` are Church numerals as described above and `x = a - b`.
+    - Floats `x` are first converted to the most accurate rational representation. Then, a two-element list `[k, a]` is created where `k` is a Church numeral (integer), `a` is a Church-encoded natural number and `x = k / ( 1 + a )`.
+
+The conversion fails on Strings and other more complex types and throws a TypeError.
