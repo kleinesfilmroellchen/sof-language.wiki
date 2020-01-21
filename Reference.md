@@ -13,7 +13,7 @@ SOF currently has the following types:
 - Decimal: floating point Number, 64 bits. May be indefinitely precise.
 - Boolean: Truth value, either `true` or `false`, the basis of program control flow. When called (future) it takes two elements from the stack and returns the lower one if it is `true`, or the higher one if it is `false`.
 - String: piece of text, infinitely long (memory-limited), all unicode characters/code points supported.
-- CodeBlock (future): A code block created with curly braces; contains SOF code to be executed in a safe environment (the lower stack is protected from access by the code inside the code block). The most basic Callable that is more 'complex' in nature; therefore, it is often used to compose operations and Callables that require other Callables.
+- CodeBlock: A code block created with curly braces; contains SOF code to be executed in a safe environment (the lower stack is protected from access by the code inside the code block). The most basic Callable that is more 'complex' in nature; therefore, it is often used to compose operations and Callables that require other Callables.
 - Function (future): A combination of a CodeBlock to be executed and a positive integer amount of arguments, possibly 0. When called, protects its internals more fully through the use of a FD and places its arguments above it on the stack to be used by its code.
 
 ## Errors
@@ -105,9 +105,42 @@ Computes the product of the two arguments. The result is an Integer if both argu
 
 Computes the result of the first argument divided by the second argument. The result is an Integer (division) if both arguments are Integers and a Decimal (division) if any argument is a Decimal. Throws `TypeError` if any of the arguments has a non-number type. Throws `ArithmeticError` if the right argument is zero.
 
+### `<`, `>`, `>=`, `<=` (comparison operators)
+
+**Arguments** < left: Number < right: Number
+
+**Return value** < Result of the comparison: Boolean
+
+Compares the two arguments, always in the form `left <comp> right`. The operators are less than, greater than, less than or equal, greater than or equal, respectively. This operation throws a `TypeError` if any of the arguments is not a Number.
+
+### `=`, `/=` (equality operators)
+
+**Arguments** < left < right
+
+**Return value** < Whether the values are equal/unequal: Boolean
+
+Checks whether the two arguments are equal or not equal, respectively. Two arguments are compared using the following algorithm:
+
+- If both arguments are Numbers: Check whether their numeric value is equal. Integers are converted to Floats if at least one of the arguments is a Float.
+- If both arguments are Booleans: Check whether they represent the same truth value.
+- If both arguments are Strings: Check if every single one of their characters match in order.
+- If both arguments are CodeBlocks: Check if their code (AST or string) matches. (Do not rely on this)
+- If both arguments are Functions: Check if they represent the same function, i.e. their ID or pointer matches.
+- If both arguments are Objects: Check if their nametables contain the same value for each key and whether they contain the same list of keys. The values are checked with this same algorithm.
+
+### `and`, `or`, `xor` (binary logic operators)
+
+**Arguments** < left < right
+
+**Return value** < result of the operation: Boolean
+
+Compares the two operators according to their Boolean value: All values except 0, 0.0 and 
+
+### `not` (negation operator)
+
 ### `def` (definition operator)
 
-**Arguments** < name: Identifier < value: Value
+**Arguments** < value: Value < name: Identifier
 
 Modifies the LNT by setting the key-value pair `name: value`. This means that now the value of the identifier `name` is "defined" to be the value `value`, hence the name. Will overwrite any existing binding to `name`.
 
