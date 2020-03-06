@@ -1,5 +1,3 @@
-# Introduction
-
 This page serves as a basic tutorial for users that have some experience programming in common paradigms (imperative/OOP, functional). Users who have no programming background have to wait until I create a ground-up programming tutorial with SOF (which, really, isn't a great idea. Learn a useful language first.)
 
 ## Basics
