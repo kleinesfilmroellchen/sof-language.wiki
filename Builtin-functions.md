@@ -44,3 +44,17 @@ Converts the argument to its callable equivalent. This has the following result:
     - Floats `x` are first converted to the most accurate rational representation. Then, a two-element list `[k, a]` is created where `k` is a Church numeral (integer), `a` is a Church-encoded natural number and `x = k / ( 1 + a )`.
 
 The conversion fails on Strings and other more complex types and throws a TypeError.
+
+### `random01`
+
+**Return value**: random number: Float
+
+Generates a pseudo-random number between 0 (inclusive) and 1 (exclusive), optimally using a system-provided RNG (such as `/dev/urandom` on Linux). **THIS PSEUDO-RANDOM NUMBER GENERATOR IS NOT GUARANTEED TO BE CRYPTOGRAPHICALLY SAFE.**
+
+### `randomInt`
+
+**Arguments** < start: Integer < end: Integer
+
+**Return value**: random number: Integer
+
+Generates a pseudo-random number between start and end, inclusive. Uses `random01` as the initial source of randomness (and, therefore, is NOT CRYPTOGRAPHICALLY SAFE).
