@@ -1,0 +1,6 @@
+- [Home](https://github.com/kleinesfilmroellchen/sof-language/wiki)
+- [Introduction/Tutorial](https://github.com/kleinesfilmroellchen/sof-language/wiki/Introduction)
+- [Reference](https://github.com/kleinesfilmroellchen/sof-language/wiki/Reference)
+    - [Built-in functions](https://github.com/kleinesfilmroellchen/sof-language/wiki/Builtin-functions)
+    - [Standard library](https://github.com/kleinesfilmroellchen/sof-language/wiki/Standard-Library)
+    - [Language internals](https://github.com/kleinesfilmroellchen/sof-language/wiki/Language-Internals)
