@@ -103,7 +103,15 @@ Computes the product of the two arguments. The result is an Integer if both argu
 
 **Return value** < Mathematically: `left ÷ right`: Number
 
-Computes the result of the first argument divided by the second argument. The result is an Integer (division) if both arguments are Integers and a Decimal (division) if any argument is a Decimal. Throws `TypeError` if any of the arguments has a non-number type. Throws `ArithmeticError` if the right argument is zero.
+Computes the result of the first argument divided by the second argument. The result is an Integer (division with remainder) if both arguments are Integers and a Decimal (division) if any argument is a Decimal. Throws `TypeError` if any of the arguments has a non-number type. Throws `ArithmeticError` if the right argument is zero.
+
+### `%` (modulus operator)
+
+**Arguments** < left: Number < right: Number
+
+**Return value** < Mathematically: `left mod right`: Number
+
+Computes the result of the first argument modulus by the second argument. First, any Decimals are converted to Integers. Then, the remainder of the integer division of the two arguments is computed and returned. Throws `TypeError` if any of the arguments has a non-number type. Throws `ArithmeticError` if the right argument is zero.
 
 ### `<`, `>`, `>=`, `<=` (comparison operators)
 
@@ -123,10 +131,11 @@ Checks whether the two arguments are equal or not equal, respectively. Two argum
 
 - If both arguments are Numbers: Check whether their numeric value is equal. Integers are converted to Floats if at least one of the arguments is a Float.
 - If both arguments are Booleans: Check whether they represent the same truth value.
-- If both arguments are Strings: Check if every single one of their characters match in order.
-- If both arguments are CodeBlocks: Check if their code (AST or string) matches. (Do not rely on this)
-- If both arguments are Functions: Check if they represent the same function, i.e. their ID or pointer matches.
+- If both arguments are Strings: Check if every single one of their characters matches in order.
 - If both arguments are Objects: Check if their nametables contain the same value for each key and whether they contain the same list of keys. The values are checked with this same algorithm.
+- If both arguments are any other builtin value: Return false. This applies most importantly to CodeBlocks and Functions, as there is no simple way of determining their equality.
+
+If the arguments aren't of the same type, upcasting is done, where Booleans upcast to Numbers and all other types upcast to Strings. This means that, for example, `"2" 2 =` holds true. For stricter equality, check the types first.
 
 ### `and`, `or`, `xor` (binary logic operators)
 
