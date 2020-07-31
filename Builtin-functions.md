@@ -2,8 +2,6 @@
 
 These functions are always available to the user. They are part of the normal GNT, meaning that they can be overridden or hidden with other NTs. They are, however, implemented natively which gives them an enormous speed boost.
 
-The general rule is that single argument functions try to call a method with the same name on the argument if the argument is an SOF object. This allows objects to override the function behavior.
-
 ### `convert:float`
 
 **Arguments** < toConvert
