@@ -45,16 +45,24 @@ Converts the argument to its callable equivalent. This has the following result:
 
 The conversion fails on Strings and other more complex types and throws a TypeError.
 
-### `random01`
+### `random:01`
 
 **Return value**: random number: Float
 
 Generates a pseudo-random number between 0 (inclusive) and 1 (exclusive), optimally using a system-provided RNG (such as `/dev/urandom` on Linux). **THIS PSEUDO-RANDOM NUMBER GENERATOR IS NOT GUARANTEED TO BE CRYPTOGRAPHICALLY SAFE.**
 
-### `randomInt`
+### `random:int`
 
 **Arguments** < start: Integer < end: Integer
 
 **Return value**: random number: Integer
 
 Generates a pseudo-random number between start and end, inclusive. Uses `random01` as the initial source of randomness (and, therefore, is NOT CRYPTOGRAPHICALLY SAFE).
+
+### `random:float`
+
+**Arguments** < start: Float < end: Float
+
+**Return value**: random number: Float
+
+Floating-point variant of `random:int` with equivalent behavior. Returns any floating point number between start and end, inclusive.
