@@ -6,15 +6,16 @@ This page (hopefully) details every feature of the SOF programming language.
 
 SOF currently has the following types:
 
-- Value: Base type of all other types; the reference implementation calls this `Stackable`.
-- Callable: Super type of all types invokable with the call operator `.` All Primitives are Callable and return their own value, except for Boolean (see below).
+- Value: Base type of all other types; the reference implementation calls this `Stackable` (because it can sit on the stack).
+- Callable: Technically speaking: Any type that can be operated on with the call operator `.`. But as this applies to every type, Callable is mostly used as a term to mean more complex types that actually execute logic when called. The most important callables are Identifier (performs nametable lookup), CodeBlock, and Function.
+- Primitive: Any type that returns itself when called and can be specified with a simple literal. All the following basic data types are primitives.
 - Number: Base type for number types. Arithmetic operations only operate on Numbers.
 - Integer: normal integral positive/negative Number. The reference implementation uses 64-bit storage, but this is not mandatory. Ideally, Integers have no limit on their size other than memory.
-- Decimal: floating point Number, 64 bits. May be indefinitely precise.
+- Float/Decimal: floating-point Number, 64 bits. May be indefinitely precise.
 - Boolean: Truth value, either `true` or `false`, the basis of program control flow. When called (future) it takes two elements from the stack and returns the lower one if it is `true`, or the higher one if it is `false`.
-- String: piece of text, infinitely long (memory-limited), all unicode characters/code points supported.
-- CodeBlock: A code block created with curly braces; contains SOF code to be executed in a safe environment (the lower stack is protected from access by the code inside the code block). The most basic Callable that is more 'complex' in nature; therefore, it is often used to compose operations and Callables that require other Callables.
-- Function (future): A combination of a CodeBlock to be executed and a positive integer amount of arguments, possibly 0. When called, protects its internals more fully through the use of a FD and places its arguments above it on the stack to be used by its code.
+- String: piece of text, infinitely long (memory-limited), all Unicode characters/code points supported.
+- CodeBlock: A code block created with curly braces; contains SOF code to be executed without a safe environment or arguments/return values. The most basic Callable that has user-definable behavior; therefore, it is often used to compose operations and Callables that require other Callables.
+- Function: A combination of a CodeBlock to be executed and a positive integer amount of arguments, possibly 0. When called, protects its internals through the use of an FD and places its arguments above that on the stack to be used by its code.
 
 ## Errors
 
@@ -29,11 +30,13 @@ The input is not correct SOF syntax. This will occur:
 - on wrong Integer, Boolean and Decimal literals
 - on invalid identifiers
 
+Syntax errors are unrecoverable, that is, they may never be caught.
+
 ### TypeError
 
 An operation was attempted on incompatible or unsupported types. This will occur:
 
-- on any native operation that has typed arguments
+- on any native operation that has typed arguments.
 - on PTs that require specific types. E.g.: `def`, call operator.
 
 ### NameError
@@ -49,29 +52,47 @@ An illegal mathematical operation was attempted: mostly divide by zero or its de
 An operation attempted an illegal modification of the Stack:
 
 - The end of the stack was reached; accessing the GNT/NNT is not allowed.
-- A FD/SD was reached; Stack access beyond them is not allowed.
+- An FD was reached; Stack access beyond it is not allowed.
 
 ### StackSizeError
 
-(future) The Stack has reached a maximum feasible size. This will most likely only occur on recursive programs with deep recursion levels.
+(future) The Stack has reached maximum feasible size. This will most likely only occur on recursive programs with deep recursion levels.
 
 ## Operations
 
-Every stack operation is listed with its arguments, the stacklowest argument first, and its return value description. No return value section means that this operation places nothing on the stack.
+Every stack operation is listed with its arguments, the stacklowest argument first, and its return value description. No return value section means that this operation places nothing on the stack. Get familiar with this argument and return type shorthand, it is used in all the documentation.
+
+The family of call operators, presented first, are the only ones that have variable argument types.
 
 ### `.` (call operator)
 
-**Arguments** < tocall: Callable, possibly more
+**Arguments** < 0 or more < tocall: Callable
 
 **Return value** < any value or none
 
 Calls the topmost element of the stack. Each type exhibits its own behavior when called, but the most basic are:
 
 - Most primitives return themselves.
-- Calling an identifier looks up that identifier's value in the innermost scope that has the identifier defined, or throws a `NameError` if that fails.
+- Calling an identifier looks up that identifier's value in the innermost scope that has the identifier defined or throws a `NameError` if that fails.
 - Calling a namespace looks up the next stack element, an identifier, in that namespace. This process is recursive, although currently namespaces cannot be nested.
 - Calling a function executes it and consumes the specified number of arguments from the stack. The return value of the function is placed on the stack.
 - Calling a code block executes it. There are neither arguments nor a return value.
+
+### `:` (doublecall/function invoke operator)
+
+**Arguments** < 0 or more < tocall: Callable
+
+**Return value** < any value or none
+
+Calls the topmost element of the stack twice. I.e., after the first call, the now topmost element is immediately called again. Therefore, this PT is a shortcut that is exactly equivalent to (and faster than) `. .`. This is intended for convenient use of named functions, i.e. functions defined into a namespace. The first call will retrieve the function itself onto the stack, and the second call will execute it.
+
+### `;` (methodcall operator)
+
+**Arguments** < 0 or more < object: Object < tocall: Callable
+
+**Return value** object < any value or none
+
+Calls the topmost element of the stack twice, like `:`. Additionally, remembers the second element on the stack before the calls occur and places it back onto the stack below the return value of the second call. This is intended to be used with method-like named functions, functions that expect an object to operate on. This will leave the program with the result of the operation (possibly none), and the original object below it, which allows for it to be used further. The behavior of this operation cannot be duplicated without the use of the nametable, but is roughly equivalent to: `__tempvalue__ def dup __original_object__ def __tempvalue__ . : __original_object__ .`.
 
 ### `+` (add operator)
 
@@ -179,7 +200,7 @@ Creates a function with `argcount` arguments. Usually, it is then `def`'d or `gl
 
 ### `globaldef` (global definition operator)
 
-Exactly the same as `def`, but always defines into the GNT (or NNT, if it exists, which will hide the GNT as always).
+The same as `def`, but always defines into the GNT (or NNT, if it exists, which will hide the GNT as always).
 
 ### `if` (conditional execution operator)
 
@@ -197,7 +218,7 @@ Executes the first callable if `condition` is true. Otherwise, executes the seco
 
 **Return value** < the token read from stdin: String
 
-Reads one word, i.e. everything in the standard input up to the first (unicode) whitespace character, without trailing or leading whitespace characters.
+Reads one word, i.e. everything in the standard input up to the first (Unicode) whitespace character, without trailing or leading whitespace characters.
 
 ### `inputln` (line string input function)
 
@@ -213,9 +234,15 @@ Compact alternative to nested `ifelse`'s. The behavior if this Method is as foll
 
 The default body, the element last on the stack, is stored for later use. Then, the entire stack is traversed two elements at a time. If the first element is the identifier "`switch::`", the beginning/end of the switch has been reached; this special identifier serves as a sort of label to delineate the statement from the other, likely important stuff on the stack. As no case has been executed yet, the default body is executed.
 
-If, however, the first element is a Callable, it is executed and the algorithm expects a Boolean value to be situated on top of the stack afterwards. If this Boolean is true, the second element, the corresponding case body, is executed. Otherwise, the search continues.
+If, however, the first element is a Callable, it is executed and the algorithm expects a Boolean value to be situated on top of the stack afterward. If this Boolean is true, the second element, the corresponding case body, is executed. Otherwise, the search continues.
 
 After any body was executed, the stack has all elements up to the switch:: label removed, meaning that the bodies cannot store values onto the stack, but should use `def`s to save them to the NT.
+
+### `use` (import module)
+
+**Arguments** < module name: String
+
+This PT is part of the module system, documented [https://github.com/kleinesfilmroellchen/sof-language/wiki/Module_System](here). It executes modules and imports their exported definitions into a module namespace.
 
 ### `while` (loop function)
 
