@@ -2,6 +2,7 @@
 - [Introduction/Tutorial](https://github.com/kleinesfilmroellchen/sof-language/wiki/Introduction)
 - [Reference](https://github.com/kleinesfilmroellchen/sof-language/wiki/Reference)
     - [Built-in functions](https://github.com/kleinesfilmroellchen/sof-language/wiki/Builtin-functions)
+    - [Module system](https://github.com/kleinesfilmroellchen/sof-language/wiki/Module-System)
     - [Standard library](https://github.com/kleinesfilmroellchen/sof-language/wiki/Standard-Library)
     - [Idiomatic SOF code](https://github.com/kleinesfilmroellchen/sof-language/wiki/Programming-conventions)
     - [Language internals](https://github.com/kleinesfilmroellchen/sof-language/wiki/Language-Internals)
