@@ -242,7 +242,7 @@ After any body was executed, the stack has all elements up to the switch:: label
 
 **Arguments** < module name: String
 
-This PT is part of the module system, documented [https://github.com/kleinesfilmroellchen/sof-language/wiki/Module_System](here). It executes modules and imports their exported definitions into a module namespace.
+This PT is part of the module system, documented [here](Module-System). It executes modules and imports their exported definitions into a module namespace.
 
 ### `while` (loop function)
 
