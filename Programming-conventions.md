@@ -40,7 +40,7 @@ Code blocks should be split up into lines, where the opening and closing brace a
 # define function
 { pop 15 + return } 2 function someFunction globaldef
 # take user input, process it, store it, store a modified version, print one of two messages
-input convert:int true someFunction . dup x def 3 + y def { "large" } { "small" } y . 33 < ifelse
+input convert:int : true someFunction : dup x def 3 + y def { "large" } { "small" } y . 33 < ifelse
 ```
 
 Do this:
@@ -55,9 +55,9 @@ Do this:
 } 2 function someFunction globaldef
 
 # take user input
-input convert:int
+input convert:int :
 # process it
-true someFunction . dup
+true someFunction : dup
 # store it
 x def
 # store a modified version
@@ -76,8 +76,8 @@ Indenting one level should only be done inside code blocks; this also includes f
 3 x def
     {
 # a comment
-    3 someComputation .
- 2 someComputation .
+    3 someComputation :
+ 2 someComputation :
       4 writeln
  } 3 4 < if
 ```
@@ -88,13 +88,13 @@ Do this:
 3 x def
 {
     # a comment
-    3 someComputation .
-    2 someComputation .
+    3 someComputation :
+    2 someComputation :
     4 writeln
 } 3 4 < if
 ```
 
-An exception to the indentation rule are methods: They, together with the constructor, should be aligned one level further than the surrounding code. The constructor defining calls themselves ( `3 constructor <classname> globaldef <classname> .` ) should be on the same indentation level as the surrounding code.
+An exception to the indentation rule are methods: They, together with the constructor, should be aligned one level further than the surrounding code. The constructor defining calls themselves ( `3 constructor <classname> globaldef <classname> :` ) should be on the same indentation level as the surrounding code.
 
 ## Naming conventions
 
