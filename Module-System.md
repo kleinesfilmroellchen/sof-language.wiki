@@ -22,6 +22,6 @@ Given this detailed description, the method of resolving modules is unambiguous 
 
 ## The `use` PT
 
-The `use` primitive token is used to import a module. The module specification, its behavior explained above in detail, is given by a string. The SOF module system imports the specified module, which may come from the internal cache if it was already imported. Then, all of the bindings defined by `export` are imported into a namespace equivalent to the module name.
+The `use` primitive token is used to import a module. The module specification, its behavior explained above in detail, is given by a string. The SOF module system imports the specified module, which may come from the internal cache if it was already imported. Then, all of the bindings defined by `export` are imported into the importing file's global namespace.
 
 Note that of course, `use` is recursive. SOF code that is currently executed as part of a module import can `use` other modules without any different rules or exceptions. The only impossible module connection is any sort of circular import. The reason is equivalent to Python's reason: Because module importing always involves executing the entire imported module's source code. However, given the huge ecosystem of Python libraries, it is clear that this is not a limitation and all circular dependencies can be reworked to strict hierarchical dependencies.
