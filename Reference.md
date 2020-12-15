@@ -16,6 +16,7 @@ SOF currently has the following types:
 - String: piece of text, infinitely long (memory-limited), all Unicode characters/code points supported.
 - CodeBlock: A code block created with curly braces; contains SOF code to be executed without a safe environment or arguments/return values. The most basic Callable that has user-definable behavior; therefore, it is often used to compose operations and Callables that require other Callables.
 - Function: A combination of a CodeBlock to be executed and a positive integer amount of arguments, possibly 0. When called, protects its internals through the use of an FD and places its arguments above that on the stack to be used by its code.
+- Object: A data collection like a nametable, with the difference that objects are user-creatable and do not behave in the role of stack delineation or as targets for `def`.
 
 ## Errors
 
@@ -56,7 +57,7 @@ An operation attempted an illegal modification of the Stack:
 
 ### StackSizeError
 
-(future) The Stack has reached maximum feasible size. This will most likely only occur on recursive programs with deep recursion levels.
+(future) The Stack has reached the maximum feasible size. This will most likely only occur on recursive programs with deep recursion levels.
 
 ## Operations
 
@@ -85,6 +86,14 @@ Calls the topmost element of the stack. Each type exhibits its own behavior when
 **Return value** < any value or none
 
 Calls the topmost element of the stack twice. I.e., after the first call, the now topmost element is immediately called again. Therefore, this PT is a shortcut that is exactly equivalent to (and faster than) `. .`. This is intended for convenient use of named functions, i.e. functions defined into a namespace. The first call will retrieve the function itself onto the stack, and the second call will execute it.
+
+### `,` (fieldcall operator)
+
+**Arguments** < object: Object < field: Callable
+
+**Return value** < object < value
+
+Executes a call on the object's nametable with the given field as a Callable to execute. The field is usually an identifier identifying a field value on the object in question. It can however be any sort of callable data, including callables that do not interact with their nametable. The object is left on the stack below the return value, making it easily available for further processing.
 
 ### `;` (methodcall operator)
 
@@ -174,6 +183,14 @@ Compares the two operators according to their Boolean value: All values except 0
 
 Negates `arg`'s value; if it was true, it is now false, if it was false, it is now true.
 
+### `constructor` (constructor creation operator)
+
+**Arguments** < code: CodeBlock < args: Integer
+
+**Return value** < constructor: Constructor
+
+Creates a new object creation template by turning the code block into a constructor function. Inside the constructor's code block, `def`s can be used to initialize fields on the object's nametable. A new object can be created by executing the constructor; this is the earliest time that the code body is executed. Just like other functions, the constructor can obtain any number of arguments when called.
+
 ### `def` (definition operator)
 
 **Arguments** < value: Value < name: Identifier
@@ -226,6 +243,20 @@ Reads one word, i.e. everything in the standard input up to the first (Unicode) 
 
 Reads one line (any combination of line separators end one line) from standard input.
 
+### `pop` (stack remove operator)
+
+**Arguments** < any
+
+Removes the topmost element from the stack and discards it.
+
+### `swap` (stack exchange operator)
+
+**Arguments** < x < y
+
+**Return value** < y < x
+
+Exchanges the position of the two top-most elements on the stack.
+
 ### `switch` (multi-ifelse conditional execution operator)
 
 **Arguments** < "`switch::`" (Identifier) < ( case body: Callable < case condition: Callable ) * any number of times < default body: Callable
@@ -261,4 +292,3 @@ Writes the argument to standard output.
 **Arguments** < output: String
 
 Writes the argument to standard output and terminates the line.
-
