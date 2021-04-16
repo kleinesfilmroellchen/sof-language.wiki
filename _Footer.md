@@ -1,1 +1,1 @@
-Copyright 2019, kleinesfilmröllchen (klfr). The project license applies.
+Copyright 2019, kleines Filmröllchen, licensed under GNU Free Documentation License 1.3
