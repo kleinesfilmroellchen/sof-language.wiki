@@ -2,7 +2,7 @@
 
 While the README is comprehensive on basic concepts and a good starting point for interested people (like you), the docs shall provide the most thorough information on SOF, including a full language description/specification and a from-scratch tutorial (no programming knowledge required).
 
-This documentation, like all of SOF, is a Work In Progress (WIP). It is licensed under [GNU FDL 1.3](https://www.gnu.org/licenses/fdl-1.3).
+This documentation, like all of SOF, is a Work In Progress (WIP). As much as possible, non-implemented features are marked as such. It is licensed under [GNU FDL 1.3](https://www.gnu.org/licenses/fdl-1.3).
 
 ### Basic language-internal terms:
 

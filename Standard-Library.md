@@ -1,25 +1,26 @@
-# The SOF standard library (`sof.*`)
+# The SOF standard library
 
 This is the official collection of library functions and classes provided by the SOF system. Note that this entire page is a concept.
 
-It is convention to name sub-namespaces separated with a dot. This has no syntactic meaning (as far as the SOF module system is concerned, each module is independent and the module tree is completely flat) but helps to keep the namespace tree clean and unambiguous.
+<!-- ## How to write your own library
 
-## How to write your own library
+A library is simply a collection of related functionality, possibly implemented in a native Java class (explanation/implementation plan coming soon!). The tool `sof packlib` can pack a library by investigating the current or a given directory and combining all the found `.sof` source files into one `.soflib` file that is recognized by SOF's `use` PT. -->
 
-A library is simply a collection of related functionality, possibly implemented in a native Java class (explanation/implementation plan coming soon!). The tool `sof packlib` can pack a library by investigating the current or a given directory and combining all the found `.sof` source files into one `.soflib` file that is recognized by SOF's `use` PT.
+## Files in the standard library
 
-## Namespaces in the standard library
-
-- `sof.math`: Usual mathematical operations.
-- `sof.io`: File input/output.
-- `sof.list`: List functions.
-- `sof.fp`: Helpers and tools for functional programming.
+- `math`: Usual mathematical operations.
+- `op`: (Not implemented) Built-in operations as callables.
+- `io`: (Not implemented) File input/output.
+- `list`: (Not implemented) List functions.
+- `fp`: (Not implemented) Helpers and tools for functional programming.
 
 ## The Standard Library (an overview)
 
-### `sof.list`
+### `list`
 
-#### `elem`: Index into a list
+List functions are prefixed with `list_`; this prefix is omitted here. These functions are method-like functions to be called on a list.
+
+#### `element`: Index into a list
 
 **Arguments** < list: List < index: Integer
 
@@ -27,9 +28,9 @@ A library is simply a collection of related functionality, possibly implemented 
 
 This function implements normal indexing into a list. Any element can be retrieved from a list by means of its index. Indices are zero-based as in most programming languages. This means that the first element in a list is referred to by an index of zero. Using a negative index will retrieve elements from the end of the list, i.e. an index of -1 refers to the last element of the list (disregarding its size), -2 to the second to last element and so on. This is very useful for list-size-independent indexing from the end.
 
-An index that would reach past the limits of the list throws an `IndexError`. The `elem` function will always throw for empty lists. The indexing and throwing behavior is inherited by all list functions that take indices, unless noted otherwise.
+An index that would reach past the limits of the list throws an `IndexError`. The `element` function will always throw for empty lists. The indexing and throwing behavior is inherited by all list functions that take indices, unless noted otherwise.
 
-#### `len`: Length of a list
+#### `length`: Length of a list
 
 **Arguments** < list: List
 
@@ -89,7 +90,7 @@ Returns a new list that contains the elements of the given list up to the given 
 
 Inverse of `take`; returns the elements that `take` dropped from the list. For positive n, this is equivalent to dropping the first n elements from the list, for negative n, it is equivalent to taking `|n|` elements from the end of the list (possibly the entire list if `|n| > length(list)`. For n=0, the entire list is returned. For n greater than list length, the empty list is returned.
 
-#### `fst`: First element of the list
+#### `first`: First element of the list
 
 **Arguments** < list: List
 
@@ -97,7 +98,7 @@ Inverse of `take`; returns the elements that `take` dropped from the list. For p
 
 Returns the first element in the list, equivalent to `list 1 take`. This is intended for use with tuple-like lists.
 
-#### `snd`: Second element of a list
+#### `second`: Second element of a list
 
 **Arguments** < list: List
 
@@ -121,7 +122,7 @@ Creates a two-element list from the two arguments. Main function for creating tu
 
 This is the first of the higher-order list processing functions. `filter` takes a list and a callable. The callable is then provided with each element at a time in order (the element is placed on the stack and the callable is invoked, therefore at least both functions and codeblocks will work). For each element where the callable returns a truthy value, the element is retained in the resulting list. For each element where the callable returns a falsy value, the element is discarded. The result is a list where only the elements that the filtering function deemed necessary are retained.
 
-### `sof.math`
+### `math`
 
 #### `abs`: Absolute value
 
@@ -161,7 +162,7 @@ Returns the mathematical tangent of the input. The input angle is treated as rad
 
 **Return value** < `e^a`: Float
 
-Returns e (Euler's constant, approximately 2.718281) to the power of a. This is the most accurate power function, more accurate than the builtin power operator `^`.
+Returns e (Euler's constant, approximately 2.718281) to the power of a. This is the most accurate power function.
 
 #### `ln`: Natural logarithm
 
@@ -178,3 +179,11 @@ Returns the natural logarithm of a. This is the most accurate logarithm function
 **Return value** < `log_n(a)`: Float
 
 Returns the logarithm with the base of n of a. This is mathematically equivalent to `ln(a) / ln(n)`.
+
+#### `hypot`: Hypotenuse
+
+**Arguments** < a: Float < b: Float
+
+**Return value** < `hypot(a, b)`: Float
+
+Returns the size of the hypotenuse with the adjacent and opposite being a and b. This is the value `sqrt(a*a + b*b)` as calculated by Pythagoras' formula, but it avoids overflows and imprecisions caused by large intermediary values.

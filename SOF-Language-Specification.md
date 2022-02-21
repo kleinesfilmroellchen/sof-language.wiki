@@ -1,6 +1,6 @@
 # SOF Language Specification
 
-This page accompanies the [language reference](./Reference). It provides a more technically detailed description of the SOF syntax and semantics and should serve as a definitive reference for any implementor of SOF.
+This page accompanies the [language reference](Reference). It provides a more technically detailed description of the SOF syntax and semantics and should serve as a definitive reference for any implementor of SOF.
 
 ## The SOF source file
 
@@ -8,17 +8,18 @@ An SOF source file is a program or part of a program in the SOF programming lang
 
 ```ebnf
 (* A program is a series of tokens and comments, where tokens MUST be separated by whitespace. *)
-SofProgram = Token { [Comments] ?Whitespace? [Comments] Token } { [Comments] ?Whitespace? } ;
+SofProgram = [Token] { [Comments] ?Whitespace? [Comments] Token } { [Comments] ?Whitespace? } ;
 
 Token = "def" | "globaldef" | "dexport" | "use" | "export"
       | "dup" | "pop" | "swap"
       | "write" | "writeln" | "input" | "inputln"
-      | "if" | "ifelse" | "while" | "switch"
+      | "if" | "ifelse" | "while" | "dowhile" | "switch"
       | "function" | "constructor"
-      | "+" | "-" | "*" | "/" | "%" | "cat" | "and" | "or" | "xor" | "not"
+      | "+" | "-" | "*" | "/" | "%" | "<<" | ">>" | "cat"
+      | "and" | "or" | "xor" | "not"
       | "<" | "<=" | ">" | ">=" | "=" | "/="
       | "." | ":" | "," | ";" | "nativecall"
-      | "[" | "]"
+      | "[" | "]" | "|"
       | "describe" | "describes" | "assert"
       | Number | String | Boolean
       | Identifier | CodeBlock ;

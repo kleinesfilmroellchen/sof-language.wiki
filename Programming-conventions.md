@@ -103,3 +103,9 @@ General naming in SOF is done with CamelCase. All names except for constructors 
 Special naming conventions are used for functions that provide similar functionality (there is, of course, no function overloading in SOF): functions of this sort should be of the form `fname'args:variant`. `fname` is the general name of the function collection. `args` is either the number of arguments or the argument's types, separated by additional `'`. `variant` is either the variation on the base functionality or the return type.
 
 *Examples*: The functions `random:01`, `random:int` and `random:float` all provide randomness, but `:01` returns values between 0 and 1, `:int` returns integers in a range and `:float` returns floats in a range. Similarly, the function collection `convert:<type>` includes a lot of functions that convert to a specific type from other supported types. The `writef'<argc>` functions all provide formatted standard output writing, but with a different number of formatting arguments specified by the `argc`.
+
+### Cross-module naming
+
+Names in modules can use an underscore to separate pseudo-namespaces (identical to the module name) from actual names. If the function names are reasonably generic and the number of exports in a module is small, this can be omitted.
+
+For example, all the list functions in standard library `list` have a `list_` prefix, such as `list_elem`

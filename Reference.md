@@ -29,7 +29,9 @@ A code block created with curly braces; contains SOF code to be executed without
 ### Function
 A combination of a CodeBlock to be executed and a positive integer amount of arguments, possibly 0. When called, protects its internals through the use of an FD and places its arguments above that on the stack to be used by its code.
 ### Object
-A data collection like a nametable, with the difference that objects are user-creatable and do not behave in the role of stack delineation or as targets for `def`.
+A data collection like a nametable, with the difference that objects are user-creatable and do not serve the role of stack delineation or as targets for `def`.
+### Constructor
+A special kind of function that, when called, creates a new object and is able to initialize that object.
 
 ## Errors
 
@@ -89,7 +91,7 @@ Calls the topmost element of the stack. Each type exhibits its own behavior when
 - Most primitives return themselves.
 - Calling an identifier looks up that identifier's value in the innermost scope that has the identifier defined or throws a `NameError` if that fails.
 - Calling a namespace looks up the next stack element, an identifier, in that namespace. This process is recursive, although currently namespaces cannot be nested.
-- Calling a function executes it and consumes the specified number of arguments from the stack. The return value of the function is placed on the stack.
+- Calling a function executes it and consumes the specified number of arguments from the stack. The return value of the function is placed on the stack. An exception to this is when the function arguments are "blocked off" with a currying operator (see below). In that case, the function is not called but it and the curried arguments replaced by the curried function.
 - Calling a code block executes it. There are neither arguments nor a return value.
 
 ### `:` (doublecall/function invoke operator)
@@ -98,7 +100,7 @@ Calls the topmost element of the stack. Each type exhibits its own behavior when
 
 **Return value** < any value or none
 
-Calls the topmost element of the stack twice. I.e., after the first call, the now topmost element is immediately called again. Therefore, this PT is a shortcut that is exactly equivalent to (and faster than) `. .`. This is intended for convenient use of named functions, i.e. functions defined into a namespace. The first call will retrieve the function itself onto the stack, and the second call will execute it.
+Calls the topmost element of the stack twice. I.e., after the first call, the now topmost element is immediately called again. Therefore, this PT is a shortcut that is exactly equivalent to (and faster than) `. .`. This is intended for convenient use of named functions, i.e. functions defined into a namespace. The first call will retrieve the function itself onto the stack, and the second call will execute it. Therefore, the normal way you will see functions be used is with `:`, and it's an easy indicator of distinguishing a variable lookup from a function call.
 
 ### `,` (fieldcall operator)
 
@@ -110,11 +112,13 @@ Executes a call on the object's nametable with the given field as a Callable to 
 
 ### `;` (methodcall operator)
 
-**Arguments** < 0 or more < object: Object < tocall: Callable
+**Arguments** < object: Object < 0 or more < tocall: Callable
 
 **Return value** object < any value or none
 
-Calls the topmost element of the stack twice, like `:`. Additionally, remembers the second element on the stack before the calls occur and places it back onto the stack below the return value of the second call. This is intended to be used with method-like named functions, functions that expect an object to operate on. This will leave the program with the result of the operation (possibly none), and the original object below it, which allows for it to be used further. The behavior of this operation cannot be duplicated without the use of the nametable, but is roughly equivalent to: `__tempvalue__ def dup __original_object__ def __tempvalue__ . : __original_object__ .`.
+Calls the topmost element of the stack twice, like `:`. Additionally, remembers the object before the calls occur and places it back onto the stack below the return value of the second call. Furthermore, the function call actually happens with the object nametable as the function nametable, so the function can use object attributes as variables and modify the object with `def`'s. It is also possible to add new attributes to an object; for this reason, if you need named temporaries you should use an inner dummy function.
+
+This operator is intended to be used with method-like named functions, functions that expect an object to operate on. SOF technically has no bound functions (you can emulate them by attaching function values to object attributes, but using those is a lot more cumbersome), so all functions that act like methods are free functions expecting some object to operate on. The big advantage is that as long as you pass an object that *behaves* like the one the function expects, the function will operate just fine. The method call operation will leave the program with the result of the operation (possibly none), and the original object below it, which allows for it to be used further.
 
 ### `+` (add operator)
 
@@ -156,6 +160,14 @@ Computes the result of the first argument divided by the second argument. The re
 
 Computes the result of the first argument modulus by the second argument. First, any Decimals are converted to Integers. Then, the remainder of the integer division of the two arguments is computed and returned. Throws `TypeError` if any of the arguments has a non-number type. Throws `ArithmeticError` if the right argument is zero.
 
+### `<<`, `>>` (logical bit shift operators)
+
+**Arguments** < base: Number < amount: Number
+
+**Return value** < base (`<<` or `>>`) amount: Integer
+
+Computes the logical bit shift, that is the base (first argument) shifted left (<<) or right (>>) amount number of bits. Because this is a logical shift, it does not sign-extend the base. If this operation receives Floats as arguments, it truncates them to Integers.
+
 ### `<`, `>`, `>=`, `<=` (comparison operators)
 
 **Arguments** < left: Number < right: Number
@@ -180,21 +192,37 @@ Checks whether the two arguments are equal or not equal, respectively. Two argum
 
 If the arguments aren't of the same type, upcasting is done, where Booleans upcast to Numbers and all other types upcast to Strings. This means that, for example, `"2" 2 =` holds true. For stricter equality, check the types first.
 
+### `[` (list marker)
+
+This is a pseudo-value on the stack that does nothing and is invisible to almost all operations. It is used as a delimiter for the start of a list when the list creator `]` is used. 
+
+### `]` (list creator)
+
+**Arguments** < `[` < any number of elements (< `]`)
+
+**Return value** < literal: List
+
+Creates a new list from a number of literal values. This operation traverses the stack downwards until it hits the list start marker `[`; this means that the list creator operation is the only one that actually handles the start marker and doesn't just ignore it. All the elements in between are used as the initial values of the list, and they are ordered such that the lowest values are the first in the list. For example, the code `[ 1 2 3 ]` creates a list with the Integer elements 1, 2, and 3, in that exact order. This entire literal list creation system is therefore very intuitive while still respecting SOF's orthagonality.
+
+### `|` (currying marker)
+
+This is a pseudo-value on the stack that does nothing and is invisible to almost all operations. It is used to limit the number of arguments a function receives. If a function, while retrieving arguments from the stack for calling, encounters a currying marker before all necessary arguments are found, the function is not called but a curried function is created instead that has the specified number of arguments "pre-stored". The curried function can be called later, it takes the number of remaining arguments. These appear on the stack below the curried arguments, so that the actual argument order inside the function doesn't change.
+
 ### `and`, `or`, `xor` (binary logic operators)
 
 **Arguments** < left < right
 
 **Return value** < result of the operation: Boolean
 
-Compares the two operators according to their Boolean value: All values except 0, 0.0 and 
+Compares the two operators according to their Boolean value. The algorithm of finding the boolean value is the exact same as [`convert:bool`](Builtin-functions) uses.
 
 ### `not` (negation operator)
 
-**Arguments** < arg: Boolean
+**Arguments** < arg
 
 **Return value** < result of the negation: Boolean
 
-Negates `arg`'s value; if it was true, it is now false, if it was false, it is now true.
+Negates `arg`'s value; if it was true, it is now false, if it was false, it is now true. If the argument is not a Boolean, its truthiness value is determined according to `convert:bool`.
 
 ### `constructor` (constructor creation operator)
 
@@ -210,6 +238,12 @@ Creates a new object creation template by turning the code block into a construc
 
 Modifies the LNT by setting the key-value pair `name: value`. This means that now the value of the identifier `name` is "defined" to be the value `value`, hence the name. Will overwrite any existing binding to `name`.
 
+### `dexport` (definition+export operator)
+
+**Arguments** < value: Value < name: Identifier
+
+`name dexport` is syntactic sugar for `name globaldef name export`. This operator simply binds the value to name in the GNT and also exports it.
+
 ### `dowhile` (loop with at least one iteration)
 
 Identical to `while`, but will execute the body callable before checking the condition, which results in at least one call to the body.
@@ -222,6 +256,12 @@ Identical to `while`, but will execute the body callable before checking the con
 
 Duplicates the topmost element on the stack.
 
+### `export`
+
+**Arguments** < name: Identifier
+
+Exports the value bound to name in the LNT. Exporting is the method of making data visible to other SOF modules that import this module. Only exported names, not all names in the GNT, will be available to the module after import.
+
 ### `function` (function definition operator)
 
 **Arguments** < code: CodeBlock < argcount: Integer
@@ -230,7 +270,7 @@ Creates a function with `argcount` arguments. Usually, it is then `def`'d or `gl
 
 ### `globaldef` (global definition operator)
 
-The same as `def`, but always defines into the GNT (or NNT, if it exists, which will hide the GNT as always).
+The same as `def`, but always defines into the GNT.
 
 ### `if` (conditional execution operator)
 
@@ -255,6 +295,14 @@ Reads one word, i.e. everything in the standard input up to the first (Unicode) 
 **Return value** < the line read from stdin without line terminator(s): String
 
 Reads one line (any combination of line separators end one line) from standard input.
+
+### `nativecall` (native function invocation operator)
+
+**Arguments** < any number of arguments < native function identifier: String
+
+**Return value** < any
+
+Calls a function defined natively in the interpreter. [Learn more](Language-internals#native-calls).
 
 ### `pop` (stack remove operator)
 
@@ -286,7 +334,7 @@ After any body was executed, the stack has all elements up to the switch:: label
 
 **Arguments** < module name: String
 
-This PT is part of the module system, documented [here](Module-System). It executes modules and imports their exported definitions into a module namespace.
+This PT is part of the module system, documented [here](Module-System). It executes modules and imports their exported definitions into the global namespace.
 
 ### `while` (loop function)
 
@@ -305,3 +353,7 @@ Writes the argument to standard output.
 **Arguments** < output: String
 
 Writes the argument to standard output and terminates the line.
+
+## Operation special cases for identifiers
+
+In order to make in-place modification of defined values easier, it's possible to combine any of the binary operations `+`, `-`, `*`, `/`, `%`, `<<`, `>>`, `<`, `>`, `<=`, `>=`, `=`, `/=`, `and`, `or`, `xor` with an identifier as the first (right, lower) argument. This will retrieve the value from the identifier through a `.`-like call, perform the operation on that value as the right argument instead, and then store the result back into the identifier like normal `def`. The result does not remain on the stack. This is equivalent to the +=, -= etc. operator found in many programming languages.

@@ -1,6 +1,15 @@
 # Builtin functions
 
-These functions are always available to the user. They are part of the normal GNT, meaning that they can be overridden or hidden with other NTs. They are, however, implemented natively which gives them an enormous speed boost.
+These functions are always available to the user. They are part of the normal GNT, meaning that they can be overridden or hidden with other NTs. The implementation resides within preamble.sof in the standard library; however most of their code is native.
+
+### `convert:bool` (Not implemented)
+
+**Arguments** < toConvert
+
+**Return value**: converted: Boolean
+
+Converts the argument to a Boolean. If the value is not already a Boolean, it uses the "truthyness" of the argument, which is almost always true. When the argument is 0 or 0.0, it is false.
+
 
 ### `convert:float`
 
@@ -35,7 +44,7 @@ Converts the argument to its string representation. This is the same process use
 Converts the argument to its callable equivalent. This has the following result:
 
 - "Real" callables are unchanged. This affects functions, code blocks and identifiers.
-- Primitives are converted to a [Church encoding](https://en.wikipedia.org/wiki/Church_encoding) version of themselves. This means:
+- Primitives are converted to a [Church encoding](https://en.wikipedia.org/wiki/Church_encoding) version of themselves. (Not implemented) This means:
     - Natural numbers `n >= 0` are converted to a callable that when called with another callable `f`, will result in a third callable `N(x)` that calls `f` on itself `n` times with the actual argument `x` as the initial argument to the "f-chain". This is a wordy way of saying that any `n` is represented by an n-fold composition of `f`.
     - Booleans are converted to a callable that when called with two arguments, will return the first (stack-lowest) argument if it is `true`, otherwise, it will return the second argument. This also means that `ca cb`**`cond if`** (`ca`, `cb` Callables, `cond` Boolean) is equivalent to `ca cb cond`**`convert:callable : .`**
     - Other Integers `x` are converted to a two-element list `[a, b]` where `a, b ∈ ℕ` are Church numerals as described above and `x = a - b`.
